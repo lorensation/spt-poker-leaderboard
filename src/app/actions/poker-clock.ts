@@ -70,14 +70,16 @@ export async function controlPokerClock(formData: FormData): Promise<ActionResul
     const updated = applyClockControl(current, control);
     const { error } = await getAdminSupabase()
       .from("poker_clock_state")
-      .upsert({
-        id: POKER_CLOCK_ID,
+      .update({
         current_level_index: updated.current_level_index,
         status: updated.status,
         started_at: updated.started_at,
         paused_remaining_seconds: updated.paused_remaining_seconds,
         updated_at: new Date().toISOString(),
-      });
+      })
+      .eq("id", POKER_CLOCK_ID)
+      .select("id")
+      .single();
 
     if (error) throw error;
     revalidateClockPaths();
